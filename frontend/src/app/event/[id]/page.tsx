@@ -2,9 +2,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 'use client'
 
+import axios from 'axios';
 import { useEffect, useState, useCallback } from 'react';
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api';
+const API = process.env.NEXT_PUBLIC_API_URL!;
 
 type Attendee = { id: number; name: string; email: string; created_at: string; };
 type EventType = {
@@ -28,20 +29,20 @@ export default function EventPage({ params }: { params: { id: string } }) {
 
   const fetchEvent = useCallback(async () => {
     try {
-      // fetch all events and pick this one (simple approach)
-      const res = await fetch(`${API}/events?tz=${encodeURIComponent(tz)}`);
-      const list = await res.json();
+      // fetch all events and picking this one
+      const res = await axios.get(`${API}/events?tz=${encodeURIComponent(tz)}`);
+      const list = res.data;
       const e = list.find((it: any) => String(it.id) === String(id));
       setEvent(e || null);
     } catch (e) {
-      console.error(e);
+      console.error('Error fetching event:', e);
     }
   }, [id, tz]);
 
   const fetchAttendees = useCallback(async () => {
     try {
-      const res = await fetch(`${API}/events/${id}/attendees?per_page=${perPage}&page=${page}`);
-      const json = await res.json();
+      const res = await axios.get(`${API}/events/${id}/attendees?per_page=${perPage}&page=${page}`);
+      const json = res.data;
       setAttendees(json.data || []);
     } catch (e) {
       console.error(e);
@@ -56,12 +57,10 @@ export default function EventPage({ params }: { params: { id: string } }) {
   async function register(e: React.FormEvent) {
     e.preventDefault();
     try {
-      const res = await fetch(`${API}/events/${id}/register`, {
-        method: 'POST',
+      const res = await axios.post(`${API}/events/${id}/register`, form, {
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
       });
-      if (!res.ok) {
+      if (!res?.data) {
         alert('Error: ' + 'Registration failed');
         return;
       }
@@ -69,7 +68,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
       void fetchEvent();
       void fetchAttendees();
     } catch (err) {
-      console.error(err);
+      console.error('Error registering:', err);
       alert('Registration failed');
     }
   }

@@ -34,7 +34,6 @@ export default function Home() {
     try {
       const res = await axios.get(`${API}/events?tz=${encodeURIComponent(tz)}`);
       const data = res.data;
-      console.log('events data', data);
       setEvents(data);
     } catch (e) {
       console.error(e);
@@ -42,8 +41,7 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [API, tz, setEvents, setLoading]);
+  }, [tz, setEvents, setLoading]);
 
   useEffect(() => {
     void fetchEvents();
@@ -51,7 +49,6 @@ export default function Home() {
 
   const createEvent = useCallback(async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('form values', form);
     try {
       const res = await axios.post(`${API}/events`, form, {
         headers: {
@@ -59,25 +56,19 @@ export default function Home() {
         }
       });
       if (res.status !== 201) {
-        // Axios throws an error for non-2xx status codes by default,
-        // so this block might only be hit for custom backend responses.
         const err = res.data;
-        console.error(err);
+        console.error('Error:', err);
         alert('Error: ' + 'Failed to create an Event');
         return;
       }
-      console.log('Event is created', res);
       setForm({ name: '', location: '', start_time: '', end_time: '', max_capacity: 10 });
       await fetchEvents();
-    } catch (err: unknown) {
-      console.error(err);
-      const axiosError = err as AxiosError;
-      const errorData = axiosError.response?.data as ErrorResponseData;
+    } catch (err) {
+      const errorData = (err as AxiosError)?.response?.data as ErrorResponseData;
       console.error('Error creating event', errorData);
       alert('Error: ' + 'Failed to create an Event');
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, API, fetchEvents]);
+  }, [form, fetchEvents]);
 
   return (
     <main className="container mx-auto p-6">
