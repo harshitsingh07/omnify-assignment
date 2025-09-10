@@ -12,7 +12,7 @@ class EventController
   // GET /api/events?tz=Asia/Kolkata
   public function index(Request $request)
   {
-    $tz = $request->query('tz', 'Asia/Kolkata');  // default to IST as per assignment
+    $tz = $request->query('tz', 'Asia/Kolkata'); // default to IST as per requirement given in assignment
     $nowUtc = Carbon::now('UTC');
 
     $events = Event::where('end_time', '>=', $nowUtc)
@@ -40,8 +40,6 @@ class EventController
   {
     $data = $request->validated();
 
-    // Parse incoming times. If input contains timezone info, Carbon will respect it.
-    // If not, we assume Asia/Kolkata (IST) per assignment.
     $start = Carbon::parse($data['start_time'], 'Asia/Kolkata')->setTimezone('UTC');
     $end = Carbon::parse($data['end_time'], 'Asia/Kolkata')->setTimezone('UTC');
 

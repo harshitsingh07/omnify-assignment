@@ -8,7 +8,7 @@ class StoreEventRequest extends FormRequest
 {
   public function authorize()
   {
-    return true;  // no auth required for this assignment
+    return true;
   }
 
   public function rules()
@@ -16,7 +16,6 @@ class StoreEventRequest extends FormRequest
     return [
       'name' => 'required|string|max:255',
       'location' => 'required|string|max:255',
-      // Expect ISO8601 string OR "YYYY-MM-DD HH:MM" (assume Asia/Kolkata if no tz)
       'start_time' => 'required|string',
       'end_time' => 'required|string',
       'max_capacity' => 'required|integer|min:1',
